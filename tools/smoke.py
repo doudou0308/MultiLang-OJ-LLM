@@ -6,7 +6,7 @@ import urllib.request
 import uuid
 
 
-BASE = os.environ.get("OJ_TEST_URL", "http://127.0.0.1:8080") + "/api/v2"
+BASE = os.environ.get("OJ_TEST_URL", "http://127.0.0.1:8080").rstrip("/") + "/api/v2"
 EXERCISE = "/exercises/lantern-count"
 PROGRAMS = {
     "JAVA": """import java.util.Scanner;
