@@ -14,7 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledOnOs(OS.LINUX)
-class ProcessRunnerTest {
+class DetachedChildPipeTest {
     @TempDir
     Path directory;
 
