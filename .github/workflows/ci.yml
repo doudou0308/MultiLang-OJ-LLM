@@ -34,7 +34,7 @@ jobs:
       - name: Exercise the local service
         shell: bash
         run: |
-          java -jar target/local-judge-2.0.0-SNAPSHOT.jar > target/smoke.log 2>&1 &
+          java -jar target/local-judge-2.0.0.jar > target/smoke.log 2>&1 &
           judge_pid=$!
           trap 'kill "$judge_pid" 2>/dev/null || true; cat target/smoke.log' EXIT
           for attempt in {1..30}; do

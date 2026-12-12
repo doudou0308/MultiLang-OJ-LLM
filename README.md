@@ -45,7 +45,7 @@ $env:OJ_DB_USER = 'local_judge'
 # MySQL 账号有密码时，在当前终端输入：
 $env:OJ_DB_PASSWORD = Read-Host -MaskInput 'MySQL 密码'
 mvn verify
-java -jar target/local-judge-2.0.0-SNAPSHOT.jar
+java -jar target/local-judge-2.0.0.jar
 ```
 
 浏览器打开 <http://127.0.0.1:8080>。使用 `OJ_PORT` 可更换端口。程序会自动建表并在空库安装一道练习题。设置 `OJ_SEED_SAMPLE=false` 可从空题库启动。
