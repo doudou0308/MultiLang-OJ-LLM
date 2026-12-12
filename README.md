@@ -2,6 +2,12 @@
 
 面向本机开发与学习的编程评测工作台。支持 Java、C 和 C++，可编辑题目、配置执行规则和用例、运行自测、提交评测并查看历史。
 
+## 近期更新
+
+- 查看提交历史时保留最近选中的记录，避免较早发出的请求覆盖当前选择。 [PR #1](https://github.com/doudou0308/MultiLang-OJ-LLM/pull/1)
+- 本地冒烟脚本规范化 `OJ_TEST_URL`，可按下文的自定义端口示例运行。 [PR #7](https://github.com/doudou0308/MultiLang-OJ-LLM/pull/7) · [PR #5](https://github.com/doudou0308/MultiLang-OJ-LLM/pull/5)
+- 增加进程超时、输出上限与子进程占用输出流的回归测试。 [PR #2](https://github.com/doudou0308/MultiLang-OJ-LLM/pull/2) · [PR #4](https://github.com/doudou0308/MultiLang-OJ-LLM/pull/4)
+
 ## 本地启动
 
 需要 JDK 17、Maven 3.6+、MySQL 8，以及 PATH 上的 GCC 和 G++。Linux 还需要 PATH 上的 `mkfifo`（通常由 coreutils 提供）。MySQL 中先建库：
