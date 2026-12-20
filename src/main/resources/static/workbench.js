@@ -199,7 +199,13 @@ async function run(trial) {
     if (revision === navigated && selection === resultRevision) {
       showResult(trial ? response : response.result, trial, response.summary?.id)
     }
-    if (revision === navigated && !trial) await refreshHistory()
+    if (revision === navigated && !trial) {
+      try {
+        await refreshHistory()
+      } catch (failure) {
+        if (revision === navigated) error('提交已保存，刷新历史失败：' + failure.message)
+      }
+    }
   } catch (failure) {
     if (revision === navigated && selection === resultRevision) {
       $('result').replaceChildren(node('p', failure.message, 'error'))
