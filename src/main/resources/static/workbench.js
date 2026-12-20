@@ -320,6 +320,19 @@ form.addEventListener('submit', async event => {
     cases: Array.from(cases.children, row => ({ input: row.querySelector('[name=input]').value,
       expected: row.querySelector('[name=expected]').value, example: row.querySelector('[name=example]').checked })),
   }
+  if (utf8.encode(payload.statement).length > 30000) {
+    $('author-status').textContent = '题目说明不能超过 30000 字节。'
+    field('statement').focus()
+    return
+  }
+  for (const [index, entry] of payload.cases.entries()) {
+    for (const [name, label] of [['input', '标准输入'], ['expected', '期望输出']]) {
+      if (utf8.encode(entry[name]).length <= 8192) continue
+      $('author-status').textContent = '用例 ' + (index + 1) + ' 的' + label + '不能超过 8192 字节。'
+      cases.children[index].querySelector('[name=' + name + ']').focus()
+      return
+    }
+  }
   authorFields.disabled = true
   authorPicker.disabled = true
   try {
