@@ -263,6 +263,14 @@ function field(name) {
   return form.elements.namedItem(name)
 }
 
+function updateCaseControls() {
+  $('add-case').disabled = cases.children.length >= 20
+  for (const [index, row] of Array.from(cases.children).entries()) {
+    row.querySelector('legend').textContent = '用例 ' + (index + 1)
+    row.querySelector('[data-remove]').disabled = cases.children.length <= 1
+  }
+}
+
 function addCase(data = {}) {
   if (cases.children.length >= 20) return
   const row = $('case-template').content.firstElementChild.cloneNode(true)
@@ -270,9 +278,12 @@ function addCase(data = {}) {
   row.querySelector('[name=expected]').value = data.expected ?? ''
   row.querySelector('[name=example]').checked = data.example ?? false
   row.querySelector('[data-remove]').addEventListener('click', () => {
-    if (cases.children.length > 1) row.remove()
+    if (cases.children.length <= 1) return
+    row.remove()
+    updateCaseControls()
   })
   cases.append(row)
+  updateCaseControls()
 }
 
 async function openAuthor() {
