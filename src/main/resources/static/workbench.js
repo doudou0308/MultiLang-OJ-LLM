@@ -17,6 +17,8 @@ const verdicts = {
   TIME_LIMIT: '运行超时', OUTPUT_LIMIT: '输出超限', RUNTIME_ERROR: '运行错误',
 }
 const drafts = new Map()
+const trialInputs = new Map()
+const trialInput = $('trial-input')
 let draftKey = ''
 let currentExercise = ''
 let authorExercise = ''
@@ -89,13 +91,15 @@ async function catalog(changedSlug) {
 async function openExercise() {
   const revision = ++navigated
   const slug = exercisePicker.value
+  if (currentExercise) trialInputs.set(currentExercise, trialInput.value)
   currentExercise = ''
   $('exercise-title').textContent = slug ? '正在加载题目…' : '暂无题目'
   $('limits').textContent = ''
   $('statement').textContent = ''
   $('examples').replaceChildren()
   $('result').replaceChildren()
-  $('trial-input').value = ''
+  trialInput.value = ''
+  trialInput.disabled = true
   $('history').replaceChildren()
   setSource('')
   updateButtons()
@@ -122,7 +126,8 @@ async function openExercise() {
       node('span', '输出', 'muted'), node('pre', entry.expected))
     $('examples').append(box)
   }
-  $('trial-input').value = exercise.examples[0]?.input || ''
+  trialInput.value = trialInputs.get(slug) ?? exercise.examples[0]?.input ?? ''
+  trialInput.disabled = false
   setSource(slug)
   updateButtons()
   await refreshHistory()
@@ -191,7 +196,7 @@ async function run(trial) {
   const revision = navigated
   const selection = ++resultRevision
   const body = { language: language.value, source: source.value }
-  if (trial) body.input = $('trial-input').value
+  if (trial) body.input = trialInput.value
   busy = true
   updateButtons()
   $('result').replaceChildren(node('p', trial ? '正在运行自测…' : '正在编译和评测…'))
