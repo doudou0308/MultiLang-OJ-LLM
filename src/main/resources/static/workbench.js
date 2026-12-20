@@ -98,7 +98,16 @@ async function openExercise() {
   setSource('')
   updateButtons()
   if (!slug) return
-  const exercise = await request('/exercises/' + encodeURIComponent(slug))
+  let exercise
+  try {
+    exercise = await request('/exercises/' + encodeURIComponent(slug))
+  } catch (failure) {
+    if (revision === navigated) {
+      $('exercise-title').textContent = '题目加载失败'
+      throw failure
+    }
+    return
+  }
   if (revision !== navigated) return
   currentExercise = slug
   $('exercise-title').textContent = exercise.title
