@@ -64,10 +64,28 @@ function updateButtons() {
   $('try').disabled = $('submit').disabled = busy || !currentExercise
 }
 
+function savedDraft(key) {
+  if (drafts.has(key)) return drafts.get(key)
+  try {
+    return localStorage.getItem('local-judge/draft/' + key)
+  } catch {
+    return null
+  }
+}
+
+function saveDraft() {
+  if (!draftKey) return
+  drafts.set(draftKey, source.value)
+  try {
+    localStorage.setItem('local-judge/draft/' + draftKey, source.value)
+  } catch {
+    // The in-memory draft still works when browser storage is unavailable.
+  }
+}
+
 function setSource(slug) {
-  if (draftKey) drafts.set(draftKey, source.value)
   draftKey = slug ? slug + '/' + language.value : ''
-  source.value = draftKey ? drafts.get(draftKey) ?? templates[language.value] : ''
+  source.value = draftKey ? savedDraft(draftKey) ?? templates[language.value] : ''
   source.disabled = !slug
 }
 
@@ -316,6 +334,7 @@ for (const button of document.querySelectorAll('[data-pane]')) {
 }
 exercisePicker.addEventListener('change', guarded(openExercise))
 authorPicker.addEventListener('change', guarded(openAuthor))
+source.addEventListener('input', saveDraft)
 language.addEventListener('change', () => setSource(currentExercise))
 trialInput.addEventListener('input', () => {
   if (currentExercise) trialInputs.set(currentExercise, trialInput.value)
