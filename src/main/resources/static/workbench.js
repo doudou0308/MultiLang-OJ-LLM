@@ -90,11 +90,13 @@ function setSource(slug) {
   source.disabled = !slug
 }
 
+function exerciseOption(entry) {
+  return new Option(entry.title + (entry.archived ? '（已归档）' : ''), entry.slug)
+}
+
 function options(picker, entries, placeholder, preferred) {
   picker.replaceChildren(new Option(placeholder, ''))
-  for (const entry of entries) {
-    picker.add(new Option(entry.title + (entry.archived ? '（已归档）' : ''), entry.slug))
-  }
+  for (const entry of entries) picker.add(exerciseOption(entry))
   picker.value = entries.some(entry => entry.slug === preferred) ? preferred : ''
 }
 
@@ -313,14 +315,27 @@ form.addEventListener('submit', async event => {
   authorFields.disabled = true
   authorPicker.disabled = true
   try {
-    await request('/authoring/exercises' + (authorExercise ? '/' + encodeURIComponent(authorExercise) : ''),
+    const saved = await request('/authoring/exercises' + (authorExercise ? '/' + encodeURIComponent(authorExercise) : ''),
       { method: authorExercise ? 'PUT' : 'POST', data: payload })
-    await Promise.all([authorCatalog(payload.slug), catalog(payload.slug)])
+    const existing = Array.from(authorPicker.options).find(option => option.value === saved.slug)
+    const option = exerciseOption(saved)
+    if (existing) existing.replaceWith(option)
+    else authorPicker.add(option)
+    authorPicker.value = saved.slug
+    authorExercise = saved.slug
+    field('slug').value = saved.slug
+    field('slug').readOnly = true
+    $('archive-label').hidden = false
     $('author-status').textContent = '已保存。'
+    try {
+      await catalog(saved.slug)
+    } catch (failure) {
+      $('author-status').textContent = '已保存，刷新练习工作区失败：' + failure.message
+    }
   } catch (failure) {
     $('author-status').textContent = failure.message
   } finally {
-    if (authorExercise === authorPicker.value) authorFields.disabled = false
+    authorFields.disabled = false
     authorPicker.disabled = false
   }
 })
