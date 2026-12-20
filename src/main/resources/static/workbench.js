@@ -17,6 +17,7 @@ const verdicts = {
   ACCEPTED: '通过', WRONG_OUTPUT: '输出不匹配', COMPILE_ERROR: '编译失败',
   TIME_LIMIT: '运行超时', OUTPUT_LIMIT: '输出超限', RUNTIME_ERROR: '运行错误',
 }
+const utf8 = new TextEncoder()
 const drafts = new Map()
 const trialInputs = new Map()
 const trialInput = $('trial-input')
@@ -225,6 +226,13 @@ async function run(trial) {
   const selection = ++resultRevision
   const body = { language: language.value, source: source.value }
   if (trial) body.input = trialInput.value
+  let validation
+  if (utf8.encode(body.source).length > 32000) validation = '源代码不能超过 32000 字节。'
+  else if (trial && utf8.encode(body.input).length > 8192) validation = '自测输入不能超过 8192 字节。'
+  if (validation) {
+    $('result').replaceChildren(node('p', validation, 'error'))
+    return
+  }
   busy = true
   updateButtons()
   $('result').replaceChildren(node('p', trial ? '正在运行自测…' : '正在编译和评测…'))
