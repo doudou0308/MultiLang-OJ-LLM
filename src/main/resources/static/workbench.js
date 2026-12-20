@@ -91,7 +91,6 @@ async function catalog(changedSlug) {
 async function openExercise() {
   const revision = ++navigated
   const slug = exercisePicker.value
-  if (currentExercise) trialInputs.set(currentExercise, trialInput.value)
   currentExercise = ''
   $('exercise-title').textContent = slug ? '正在加载题目…' : '暂无题目'
   $('limits').textContent = ''
@@ -124,6 +123,14 @@ async function openExercise() {
     const box = node('section', undefined, 'example')
     box.append(node('h3', '示例 ' + (i + 1)), node('span', '输入', 'muted'), node('pre', entry.input),
       node('span', '输出', 'muted'), node('pre', entry.expected))
+    const useInput = node('button', '用此输入自测')
+    useInput.type = 'button'
+    useInput.addEventListener('click', () => {
+      trialInput.value = entry.input
+      trialInput.dispatchEvent(new Event('input'))
+      trialInput.focus()
+    })
+    box.append(useInput)
     $('examples').append(box)
   }
   trialInput.value = trialInputs.get(slug) ?? exercise.examples[0]?.input ?? ''
@@ -310,6 +317,9 @@ for (const button of document.querySelectorAll('[data-pane]')) {
 exercisePicker.addEventListener('change', guarded(openExercise))
 authorPicker.addEventListener('change', guarded(openAuthor))
 language.addEventListener('change', () => setSource(currentExercise))
+trialInput.addEventListener('input', () => {
+  if (currentExercise) trialInputs.set(currentExercise, trialInput.value)
+})
 $('try').addEventListener('click', () => run(true))
 $('submit').addEventListener('click', () => run(false))
 $('refresh').addEventListener('click', guarded(refreshHistory))
