@@ -77,10 +77,12 @@ function options(picker, entries, placeholder, preferred) {
   picker.value = entries.some(entry => entry.slug === preferred) ? preferred : ''
 }
 
-async function catalog(preferred = exercisePicker.value) {
+async function catalog(changedSlug) {
   const entries = await request('/exercises')
-  options(exercisePicker, entries, '暂无题目', preferred)
+  const selected = exercisePicker.value
+  options(exercisePicker, entries, entries.length ? '请选择题目' : '暂无题目', selected)
   if (!exercisePicker.value && entries.length) exercisePicker.value = entries[0].slug
+  if (exercisePicker.value === selected && selected && changedSlug && changedSlug !== selected) return
   await openExercise()
 }
 
