@@ -36,7 +36,7 @@
             </label>
           </div>
           <textarea id="source" aria-label="源代码" rows="16" maxlength="32000" spellcheck="false"></textarea>
-          <label class="stacked">自测输入<textarea id="trial-input" rows="3" maxlength="8192" spellcheck="false"></textarea></label>
+          <label class="stacked">自测输入<textarea id="trial-input" rows="3" maxlength="8192" spellcheck="false" disabled></textarea></label>
           <div class="actions">
             <button type="button" id="try" disabled>运行自测</button>
             <button type="button" id="submit" class="primary" disabled>提交评测</button>
@@ -55,27 +55,29 @@
         <label class="picker">编辑题目<select id="author-picker"><option value="">新建题目</option></select></label>
       </div>
       <form id="author-form" class="card">
-        <div class="form-grid">
-          <label class="stacked">题目标识<input name="slug" required maxlength="72" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="lantern-count"></label>
-          <label class="stacked">标题<input name="title" required maxlength="120"></label>
-        </div>
-        <label class="stacked">题目说明<textarea name="statement" rows="5" required maxlength="30000"></textarea></label>
-        <div class="form-grid rules">
-          <label class="stacked">时间限制（毫秒）<input name="time" type="number" required min="100" max="5000" value="2000"></label>
-          <label class="stacked">每个输出流限制（字节）<input name="output" type="number" required min="256" max="16384" value="4096"></label>
-          <label class="stacked">比较方式<select name="comparison"><option value="TOKENS">按空白分隔的词比较</option><option value="EXACT">精确比较（统一换行符）</option></select></label>
-        </div>
-        <label id="archive-label" hidden><input name="archived" type="checkbox"> 归档此题</label>
-        <div class="card-heading"><h2>评测用例</h2><button type="button" id="add-case">添加用例</button></div>
-        <div id="cases"></div>
-        <div class="actions"><button class="primary" id="save" type="submit">保存题目</button></div>
+        <fieldset id="author-fields" class="author-fields" aria-label="题目内容" disabled>
+          <div class="form-grid">
+            <label class="stacked">题目标识<input name="slug" required maxlength="72" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="lantern-count"></label>
+            <label class="stacked">标题<input name="title" required maxlength="120"></label>
+          </div>
+          <label class="stacked">题目说明<textarea name="statement" rows="5" required maxlength="30000"></textarea></label>
+          <div class="form-grid rules">
+            <label class="stacked">时间限制（毫秒）<input name="time" type="number" required min="100" max="5000" value="2000"></label>
+            <label class="stacked">每个输出流限制（字节）<input name="output" type="number" required min="256" max="16384" value="4096"></label>
+            <label class="stacked">比较方式<select name="comparison"><option value="TOKENS">按空白分隔的词比较</option><option value="EXACT">精确比较（统一换行符）</option></select></label>
+          </div>
+          <label id="archive-label" hidden><input name="archived" type="checkbox"> 归档此题</label>
+          <div class="card-heading"><h2>评测用例</h2><button type="button" id="add-case">添加用例</button></div>
+          <div id="cases"></div>
+          <div class="actions"><button class="primary" id="save" type="submit">保存题目</button></div>
+        </fieldset>
         <p id="author-status" role="status"></p>
       </form>
     </section>
   </main>
   <template id="case-template">
     <fieldset class="case-edit">
-      <legend>用例</legend>
+      <legend></legend>
       <div class="form-grid">
         <label class="stacked">标准输入<textarea name="input" rows="3" maxlength="8192" spellcheck="false"></textarea></label>
         <label class="stacked">期望输出<textarea name="expected" rows="3" maxlength="8192" spellcheck="false"></textarea></label>
