@@ -5,6 +5,7 @@ const authorPicker = $('author-picker')
 const source = $('source')
 const language = $('language')
 const form = $('author-form')
+const authorFields = $('author-fields')
 const cases = $('cases')
 
 const templates = {
@@ -267,7 +268,7 @@ function addCase(data = {}) {
 async function openAuthor() {
   const revision = ++authorRevision
   const slug = authorPicker.value
-  $('save').disabled = true
+  authorFields.disabled = true
   $('author-status').textContent = ''
   try {
     const draft = slug ? await request('/authoring/exercises/' + encodeURIComponent(slug)) : null
@@ -287,7 +288,7 @@ async function openAuthor() {
     } else {
       addCase({ example: true })
     }
-    $('save').disabled = false
+    authorFields.disabled = false
   } catch (failure) {
     if (revision === authorRevision) throw failure
   }
@@ -300,6 +301,7 @@ async function authorCatalog(preferred = authorPicker.value) {
 
 form.addEventListener('submit', async event => {
   event.preventDefault()
+  if (authorFields.disabled) return
   const payload = {
     slug: field('slug').value.trim(), title: field('title').value.trim(), statement: field('statement').value,
     archived: field('archived').checked,
@@ -308,7 +310,7 @@ form.addEventListener('submit', async event => {
     cases: Array.from(cases.children, row => ({ input: row.querySelector('[name=input]').value,
       expected: row.querySelector('[name=expected]').value, example: row.querySelector('[name=example]').checked })),
   }
-  $('save').disabled = true
+  authorFields.disabled = true
   authorPicker.disabled = true
   try {
     await request('/authoring/exercises' + (authorExercise ? '/' + encodeURIComponent(authorExercise) : ''),
@@ -318,7 +320,7 @@ form.addEventListener('submit', async event => {
   } catch (failure) {
     $('author-status').textContent = failure.message
   } finally {
-    $('save').disabled = false
+    if (authorExercise === authorPicker.value) authorFields.disabled = false
     authorPicker.disabled = false
   }
 })
