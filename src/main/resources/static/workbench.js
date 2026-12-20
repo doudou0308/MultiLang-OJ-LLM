@@ -145,10 +145,18 @@ function showResult(report, trial = false, id) {
 async function refreshHistory() {
   const revision = ++historyRevision
   const slug = currentExercise
-  $('history').replaceChildren()
   if (!slug) return
-  const list = await request('/attempts?exercise=' + encodeURIComponent(slug))
-  if (revision !== historyRevision || currentExercise !== slug) return
+  const navigation = navigated
+  const isCurrent = () => revision === historyRevision && navigation === navigated
+  let list
+  try {
+    list = await request('/attempts?exercise=' + encodeURIComponent(slug))
+  } catch (failure) {
+    if (isCurrent()) throw failure
+    return
+  }
+  if (!isCurrent()) return
+  $('history').replaceChildren()
   if (!list.length) $('history').append(node('li', '这道题还没有提交。', 'muted'))
   for (const entry of list) {
     const row = node('li')
