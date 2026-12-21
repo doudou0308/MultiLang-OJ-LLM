@@ -1,81 +1,83 @@
 # MultiLang OJ
 
-面向本机开发与学习的编程评测工作台。支持 Java、C 和 C++，可编辑题目、配置执行规则和用例、运行自测、提交评测并查看历史。
+**面向 Java、C 和 C++ 的本地编程评测工作台。** 在浏览器中编写题目与测试用例，运行自定义输入，并通过逐用例判定定位提交失败的原因。
 
-## 功能截图
+## 评测机制
 
-自测和提交结果来自本地评测服务，使用内置的“山径灯笼”示例题。
+- **可配置的判题规则。** 题面、执行规则和有序用例分别存储。每道题可设置运行时间与输出字节上限，按换行归一化后的文本精确匹配，或按空白分隔的词元比较。公开示例随题面展示，隐藏用例由本机题目管理入口维护。
+- **一次编译，逐用例执行。** 正式提交只编译一次，每个用例在独立的工作目录中运行。评测区分编译失败、运行错误、超时、输出超限和答案错误，并记录各用例的判定与耗时。
+- **自测和正式评测。** 自测使用编辑器输入，返回程序输出和耗时。正式评测使用题库用例，提交源码和评测结果保存在 MySQL 中，可从历史记录回看。
 
-### 练习与自测
+## 工作台
 
-在题面旁编辑 Java 代码，填入自测输入，查看程序输出和用时。
+### 自定义输入
 
-![练习工作台展示山径灯笼的题面、Java 编辑器、自测输入和输出 3](docs/screenshots/practice-trial.png)
+在题面旁编写并运行代码。内置题目「山径灯笼」的示例自测输出为 `3`。
 
-### 评测结果与提交历史
+![练习工作台中的题面、Java 编辑器、自测输入和输出](docs/screenshots/practice-trial.png)
 
-从提交历史打开记录，可查看各用例的判定和用时，并展开当时提交的源代码。
+### 逐用例判定
 
-![提交历史中的 Java 记录显示通过，详情列出两个示例用例和两个隐藏用例](docs/screenshots/submission-history.png)
+打开提交历史，查看公开和隐藏用例的判定与耗时，并回看当时提交的源码。
+
+![提交历史中的 Java 记录显示通过，详情列出两个公开示例和两个隐藏用例](docs/screenshots/submission-history.png)
 
 ### 题目管理
 
-配置题面、运行限制和输出比较方式，并为用例填写标准输入与期望输出。
+编辑题面、执行规则、公开示例和隐藏用例。每条用例包含标准输入与期望输出。
 
-![题目管理中的两数之和草稿，包含评测规则、公开示例和保存按钮](docs/screenshots/problem-authoring.png)
-
-## 近期更新
-
-- 查看提交历史时保留最近选中的记录，避免较早发出的请求覆盖当前选择。 [PR #1](https://github.com/doudou0308/MultiLang-OJ-LLM/pull/1)
-- 本地冒烟脚本规范化 `OJ_TEST_URL`，可按下文的自定义端口示例运行。 [PR #7](https://github.com/doudou0308/MultiLang-OJ-LLM/pull/7) · [PR #5](https://github.com/doudou0308/MultiLang-OJ-LLM/pull/5)
-- 增加进程超时、输出上限与子进程占用输出流的回归测试。 [PR #2](https://github.com/doudou0308/MultiLang-OJ-LLM/pull/2) · [PR #4](https://github.com/doudou0308/MultiLang-OJ-LLM/pull/4)
+![题目管理界面中的题面草稿、评测规则和公开示例](docs/screenshots/problem-authoring.png)
 
 ## 本地启动
 
-需要 JDK 17、Maven 3.6+、MySQL 8，以及 PATH 上的 GCC 和 G++。Linux 还需要 PATH 上的 `mkfifo`（通常由 coreutils 提供）。MySQL 中先建库：
+### 1. 准备环境
+
+安装 JDK 17、Maven 3.6+ 和 MySQL 8。将 GCC 和 G++ 加入 `PATH`。Linux 还需在 `PATH` 上提供 `mkfifo`，通常由 coreutils 提供。
+
+在 MySQL 中创建独立的数据库，并给本机数据库账号授予该库的读写和建表权限。
 
 ```sql
 CREATE DATABASE local_judge CHARACTER SET utf8mb4;
 ```
 
-给本机数据库账号授予这个库的读写和建表权限。PowerShell 示例：
+如需迁移已有题目，可在题目管理页录入有权使用的题面、独立用例和执行规则。
+
+### 2. 构建并启动
+
+在仓库根目录打开 PowerShell。把 `OJ_DB_USER` 设为数据库账号。有密码时执行下方的密码输入命令。
 
 ```powershell
 $env:OJ_DB_USER = 'local_judge'
-# MySQL 账号有密码时，在当前终端输入：
 $env:OJ_DB_PASSWORD = Read-Host -MaskInput 'MySQL 密码'
 mvn verify
 java -jar target/local-judge-2.0.0.jar
 ```
 
-浏览器打开 <http://127.0.0.1:8080>。使用 `OJ_PORT` 可更换端口。程序会自动建表并在空库安装一道练习题。设置 `OJ_SEED_SAMPLE=false` 可从空题库启动。
+打开 <http://127.0.0.1:8080>。首次启动会自动建表，并在空库载入「山径灯笼」。打开题面即可运行自测。Java 提交的入口为 `public class Main`。
 
-| 变量 | 默认值 | 用途 |
+| 环境变量 | 默认值 | 用途 |
 | --- | --- | --- |
-| `OJ_DB_URL` | `jdbc:mysql://127.0.0.1:3306/local_judge` | 数据库连接 |
-| `OJ_DB_USER` | `local_judge` | 数据库账号 |
-| `OJ_DB_PASSWORD` | 空 | 数据库密码 |
+| `OJ_DB_URL` | `jdbc:mysql://127.0.0.1:3306/local_judge` | JDBC 连接地址 |
+| `OJ_DB_USER` | `local_judge` | MySQL 账号 |
+| `OJ_DB_PASSWORD` | 空 | MySQL 密码 |
+| `OJ_PORT` | `8080` | 本地端口 |
+| `OJ_SEED_SAMPLE` | `true` | 设为 `false` 可从空题库启动 |
 | `OJ_JAVAC` / `OJ_JAVA` | `javac` / `java` | Java 17 工具链 |
-| `OJ_CC` / `OJ_CXX` | `gcc` / `g++` | C17 / C++17 工具链 |
+| `OJ_CC` / `OJ_CXX` | `gcc` / `g++` | C17 和 C++17 工具链 |
 
-Windows 可以把编译工具链目录加入 PATH，或把变量设为具体的可执行文件绝对路径。Java 代码入口为 `public class Main`。
+Windows 上也可将工具链变量设为对应可执行文件的绝对路径。
 
-## 数据和接口
+### 3. 验证完整流程
 
-- 题面、执行规则和有序用例分别存储。示例可公开展示，隐藏用例只有本机题目管理入口可见。
-- 提交只编译一次，每个用例有独立工作目录，按用例记录结果。一次评测同时只占一个执行槽。自测结果无需写入数据库。
-- 核心入口为 `GET /api/v2/exercises`、`POST /api/v2/exercises/{slug}/trials`、`POST /api/v2/exercises/{slug}/attempts` 和 `GET /api/v2/attempts`。题目创建、编辑和归档位于 `/api/v2/authoring/exercises`。
-- 使用新库启动。现有数据库、历史账号和提交无需删除。要带入已有题目，可在题目管理页录入自己有权使用的题面、独立用例和执行规则。
+`mvn verify` 检查判题规则、输入边界、进程超时和输出上限。端到端检查需要 Python 3 和已启用示例题的本地服务。在仓库根目录另开终端执行：
 
-## 运行边界
+```sh
+python tools/smoke.py
+```
 
-这是单用户本机工具。编译后的代码以当前操作系统用户身份执行，临时目录、时间和输出上限不能代替沙箱。只运行可信代码，保持服务监听回环地址。多个本机用户不能隔离题目和提交。
+正常情况下，脚本会依次打印三种语言通过并能读回提交记录、自测与失败判定、题目创建和归档结果。最后一行是 `authoring, example visibility and archive checked`。脚本会在数据库保存示例提交并创建一条随后归档的验证题，请在开发或测试库运行。
 
-## 验证
-
-`mvn verify` 运行判题规则及输入边界测试。端到端冒烟测试需要 Python 3 和已启用示例题的本地服务。服务启动后，在仓库根目录另开终端运行 `python tools/smoke.py`，检查三种语言、自测、典型失败判定和提交历史。
-
-脚本默认访问 `http://127.0.0.1:8080`。如果启动服务时设置了 `OJ_PORT=8082`，在运行脚本的终端中把 `OJ_TEST_URL` 设为对应的地址。脚本会自动附加 `/api/v2`。
+如果服务使用 `OJ_PORT=8082`，在运行脚本的终端中设置 `OJ_TEST_URL`。脚本会自行追加 `/api/v2`。
 
 ```powershell
 $env:OJ_TEST_URL = 'http://127.0.0.1:8082'
@@ -86,4 +88,26 @@ python tools/smoke.py
 OJ_TEST_URL=http://127.0.0.1:8082 python3 tools/smoke.py
 ```
 
-脚本会创建并归档一条验证用题目，并保存数条示例提交。请只对本地开发或测试库运行。
+## HTTP API
+
+以下路径均以 `/api/v2` 为前缀。
+
+| 方法与路径 | 用途 |
+| --- | --- |
+| `GET /exercises` | 列出可练习的题目 |
+| `GET /exercises/{slug}` | 获取题面、规则与公开示例 |
+| `POST /exercises/{slug}/trials` | 用自定义输入运行，结果不写入提交历史 |
+| `POST /exercises/{slug}/attempts` | 执行正式评测并保存提交 |
+| `GET /attempts` · `GET /attempts/{id}` | 查询近期提交及详情 |
+| `GET /authoring/exercises` · `GET /authoring/exercises/{slug}` | 查阅题目与完整用例 |
+| `POST /authoring/exercises` · `PUT /authoring/exercises/{slug}` | 创建、编辑或归档题目 |
+
+后端使用 Spring Boot 和 MySQL，浏览器端使用原生 JavaScript。
+
+## 运行边界
+
+服务默认监听 `127.0.0.1`，面向单用户。提交程序以启动服务的操作系统账号运行，工作目录、超时和输出限制只用于单次评测的资源管理。提交程序拥有该账号的权限，请在本机运行可信代码。
+
+## 许可证
+
+[MIT](LICENSE)
